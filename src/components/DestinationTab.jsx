@@ -1,9 +1,12 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 export default function DestinationTab() {
   const [activeTab, setActiveTab] = useState("Destinations");
+  const [country, setCountry] = useState("");
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const navigate = useNavigate();
+  const dropdownRef = useRef(null);
 
   const tabs = [
     "Destinations",
@@ -25,6 +28,12 @@ export default function DestinationTab() {
     "Kids Special": "/kids-special",
   };
 
+  const options = [
+    { label: "India", value: "india" },
+    { label: "USA", value: "usa" },
+    { label: "Japan", value: "japan" },
+  ];
+
   const infoCards = [
     {
       title: "Travel as an Insider",
@@ -43,6 +52,25 @@ export default function DestinationTab() {
       text: "Planning an unforgettable holiday without breaking the bank? Get unbeatable early bird & last minute deals - delivered straight to your inbox. It's the perfect recipe for a budget-friendly getaway.",
     },
   ];
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleSearch = () => {
+    if (country) {
+      navigate(`/${country.toLowerCase()}-country`);
+    } else {
+      alert("Please select a country first!");
+    }
+  };
 
   return (
     <div className="relative bg-[#2E2E2E] h-auto lg:h-[675px] w-full px-4 sm:px-6 md:px-8 py-12 md:py-0">
@@ -84,17 +112,65 @@ export default function DestinationTab() {
 
       {/* Search Section */}
       <div className="mt-6 lg:mt-0 lg:absolute left-0 lg:left-8 top-[70px] flex flex-col sm:flex-row items-center gap-3 sm:gap-2 justify-center lg:justify-start">
-        <div className="w-full sm:w-[600px] md:w-[849px] border border-[#DDDDDD] overflow-hidden flex flex-col">
-          <div className="relative h-[50px] sm:h-[55px] md:h-[60px] bg-white flex items-center pl-4 sm:pl-5">
-            <div className="flex items-center gap-2">
-              <span className="text-[#DC3545] text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.48px]">
-                Where do you want to travel?
-              </span>
-              <div className="w-[10px] sm:w-[11.6px] h-[5px] sm:h-[5.4px] bg-[#DC3545]" />
-            </div>
-          </div>
+        {/* Custom Dropdown */}
+        <div
+          ref={dropdownRef}
+          className="w-full sm:w-[600px] md:w-[849px] border border-[#DDDDDD] flex flex-col bg-white relative"
+        >
+          <button
+            type="button"
+            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+            className="w-full h-[50px] sm:h-[55px] md:h-[60px] flex items-center  px-4 sm:px-5 cursor-pointer focus:outline-none"
+          >
+            <span
+              className={`${
+                country ? "text-black" : "text-[#DC3545]"
+              } font-bold uppercase text-[11px] sm:text-[12px] tracking-[0.48px]`}
+            >
+              {country ? country.toUpperCase() : "WHERE DO YOU WANT TO TRAVEL?"}
+            </span>
+
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className={`w-4 h-4 sm:w-5 sm:h-5 text-[#DC3545] transform transition-transform duration-200 ${
+                isDropdownOpen ? "rotate-180" : "rotate-0"
+              }`}
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </button>
+
+          {isDropdownOpen && (
+            <ul className="absolute top-full left-0 w-full bg-white border border-t-0 border-[#DDDDDD] shadow-lg z-20 max-h-60 overflow-y-auto rounded-b-md">
+              {options.map((option) => (
+                <li
+                  key={option.value}
+                  onClick={() => {
+                    setCountry(option.label);
+                    setIsDropdownOpen(false);
+                  }}
+                  className="px-4 sm:px-5 py-3 cursor-pointer hover:bg-[#f2f2f2] transition-colors duration-150 text-black text-[14px] sm:text-[15px]"
+                >
+                  {option.label}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        <button className="w-full sm:w-[160px] md:w-[205px] h-[50px] sm:h-[55px] md:h-[60px] bg-[#DC3545] text-white font-roboto font-bold text-[16px] sm:text-[18px] md:text-[20px] uppercase transition-transform duration-200 hover:scale-105">
+
+        {/* Search Button */}
+        <button
+          onClick={handleSearch}
+          className="w-full sm:w-[160px] md:w-[205px] h-[50px] sm:h-[55px] md:h-[60px] bg-[#DC3545] text-white font-roboto font-bold text-[16px] sm:text-[18px] md:text-[20px] uppercase transition-transform duration-200 hover:scale-105"
+        >
           Search
         </button>
       </div>
@@ -130,7 +206,7 @@ export default function DestinationTab() {
         ))}
       </div>
 
-      {/* Fade-in animation keyframes */}
+      {/* Fade-in animation */}
       <style>
         {`
           @keyframes fadeIn {

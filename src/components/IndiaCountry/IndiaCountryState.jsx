@@ -25,7 +25,7 @@ const IndiaCountryState = () => {
       <div className=" my-16">
         <div className="flex items-end justify-between">
           <div>
-            <h1 className="text-3xl font-bold">Popular States of India</h1>
+            <h1 className="text-3xl font-bold">Popular States of Tamil Nadu</h1>
             <p className="text-gray-700 mt-1">
               Explore in-depth, the top attractions of India.
             </p>
